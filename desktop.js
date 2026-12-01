@@ -63,7 +63,7 @@
 
   async function refreshInfo() {
     try {
-      const response = await fetch('./file-info.json', { cache: 'no-cache' });
+      const response = await fetch(document.body.dataset.fileInfo, { cache: 'no-cache' });
       if (!response.ok) return;
       const file = await response.json();
       if (Number.isInteger(file.pages) && file.pages > 0) get('page-count').textContent = file.pages + ' 页';

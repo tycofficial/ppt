@@ -66,7 +66,7 @@
     received.textContent = '0 MB';
 
     try {
-      const info = await fetch('./file-info.json', { signal: controller.signal, cache: 'no-cache' });
+      const info = await fetch(document.body.dataset.fileInfo, { signal: controller.signal, cache: 'no-cache' });
       if (!info.ok) throw new Error('暂时无法读取文件信息，请重试。');
       const file = await info.json();
       controller.signal.throwIfAborted();
