@@ -113,6 +113,7 @@
       const parsedLength = length && /^\d+$/.test(length) ? Number(length) : NaN;
       const total = Number.isSafeInteger(parsedLength) && parsedLength > 0 && (!encoding || encoding === 'identity') ? parsedLength : null;
       let received = 0;
+      let lastProgressTime = -Infinity;
       let blob;
       if (response.body && typeof response.body.getReader === 'function') {
         const reader = response.body.getReader();
@@ -122,7 +123,11 @@
           if (done) break;
           chunks.push(value);
           received += value.byteLength;
-          showProgress(received, total);
+          const now = performance.now();
+          if (now - lastProgressTime >= 100) {
+            showProgress(received, total);
+            lastProgressTime = now;
+          }
         }
         blob = new Blob(chunks, { type: PPTX_MIME });
       } else {
@@ -131,6 +136,7 @@
         blob = await response.blob();
         received = blob.size;
       }
+      showProgress(received, total);
       ui.cancel.hidden = true;
       setButton('正在检查文件…', true);
       setStatus('已接收文件，正在检查完整性；尚未保存到设备。');
